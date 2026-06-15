@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AD-AS Macro Simulator</title>
+<style>
+:root{--bg:#0b1020;--card:#151b2f;--card2:#1d2540;--text:#f5f7ff;--muted:#aab4d6;--accent:#7c5cff;--good:#31d0aa;--warn:#ffce45;--bad:#ff6b6b;--line:#2c365c;}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at top left,#253061,#0b1020 44%);color:var(--text)}
+header{padding:18px 18px 8px;position:sticky;top:0;background:rgba(11,16,32,.92);backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid rgba(255,255,255,.08)}
+h1{font-size:22px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;line-height:1.35}.wrap{display:grid;grid-template-columns:330px 1fr 360px;gap:14px;padding:14px;max-width:1500px;margin:0 auto}.panel{background:rgba(21,27,47,.92);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.sectionTitle{font-weight:800;font-size:14px;margin:4px 0 10px;letter-spacing:.2px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}.tab{border:1px solid var(--line);background:#10172b;color:var(--text);border-radius:12px;padding:9px 6px;font-weight:750;font-size:12px;cursor:pointer}.tab.active{background:linear-gradient(135deg,var(--accent),#2de0c2);color:#fff;border:0}.control{padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:#10172b;margin-bottom:9px}.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.label{font-weight:750;font-size:13px}.hint{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.25}.value{font-variant-numeric:tabular-nums;color:#fff;background:#243052;padding:2px 8px;border-radius:999px;font-size:12px}input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px}.chartBox{height:520px;background:linear-gradient(180deg,#11192f,#0e1428);border-radius:18px;border:1px solid rgba(255,255,255,.08);padding:10px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.metric{background:#10172b;border:1px solid rgba(255,255,255,.08);border-radius:15px;padding:11px}.metric b{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.metric span{font-size:20px;font-weight:900}.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 8px;font-size:12px;font-weight:800}.good{background:rgba(49,208,170,.15);color:var(--good)}.warn{background:rgba(255,206,69,.15);color:var(--warn)}.bad{background:rgba(255,107,107,.15);color:var(--bad)}.story{line-height:1.45;color:#d9def5;font-size:13px}.story h3{font-size:16px;margin:0 0 8px}.mini{font-size:12px;color:var(--muted);line-height:1.35}.btn{width:100%;border:0;border-radius:13px;padding:10px;background:#26345e;color:white;font-weight:800;cursor:pointer;margin-top:8px}.btn:hover{filter:brightness(1.15)}.scenario{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scenario button{border:1px solid var(--line);background:#10172b;color:#fff;border-radius:12px;padding:9px;font-size:12px;font-weight:800;cursor:pointer}.scenario button:hover{background:#1d284b}.flash{border-left:4px solid var(--accent);padding:10px;background:#10172b;border-radius:12px;margin-top:10px}.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}.quiz{margin-top:10px}.quiz button{text-align:left;width:100%;margin:5px 0;border:1px solid var(--line);border-radius:12px;background:#10172b;color:#fff;padding:9px;cursor:pointer}.answer{display:none;margin-top:8px;padding:10px;border-radius:12px;background:#0e1428;color:#d9def5;font-size:12.5px;line-height:1.4}@media(max-width:1050px){.wrap{grid-template-columns:1fr}.chartBox{height:420px}.cards{grid-template-columns:repeat(2,1fr)}header{position:relative}}
+</style>
+</head>
+<body>
+<header>
+<h1>AD-AS Macro Simulator 🇸🇬</h1>
+<div class="sub">Change C, I, G, X-M and AS factors. Watch GDP, growth, unemployment and inflation/GPL respond like an A-Level Economics answer.</div>
+</header>
+<main class="wrap">
+<section class="panel">
+<div class="sectionTitle">1. Choose the shock type</div>
+<div class="tabs">
+<button class="tab active" data-mode="ad">AD</button><button class="tab" data-mode="sras">SRAS</button><button class="tab" data-mode="lras">LRAS</button><button class="tab" data-mode="mix">Mix</button>
+</div>
+<div id="controls"></div>
+<button class="btn" onclick="resetAll()">Reset economy</button>
+<div class="sectionTitle" style="margin-top:14px">Fast scenarios</div>
+<div class="scenario">
+<button onclick="scenario('expansionary')">Expansionary fiscal policy</button>
+<button onclick="scenario('oil')">Imported cost shock</button>
+<button onclick="scenario('exportboom')">Export boom</button>
+<button onclick="scenario('productivity')">Productivity upgrade</button>
+<button onclick="scenario('confidence')">Consumer confidence falls</button>
+<button onclick="scenario('singapore')">Small open economy leakages</button>
+</div>
+</section>
+<section class="panel">
+<div class="chartBox"><canvas id="chart"></canvas></div>
+<div class="legend mini"><span><i class="dot" style="background:#8ea1ff"></i> Original AD/AS</span><span><i class="dot" style="background:#2de0c2"></i> New AD</span><span><i class="dot" style="background:#ffce45"></i> New AS</span><span><i class="dot" style="background:#ff6b6b"></i> New equilibrium</span></div>
+<div class="cards">
+<div class="metric"><b>Real GDP / National Output</b><span id="gdp">100</span></div>
+<div class="metric"><b>Growth</b><span id="growth">0%</span></div>
+<div class="metric"><b>Unemployment</b><span id="unemp">Normal</span></div>
+<div class="metric"><b>Inflation / GPL</b><span id="infl">Stable</span></div>
+</div>
+</section>
+<aside class="panel">
+<div class="story" id="story"></div>
+<div class="flash"><b>A-Level chain:</b><div id="chain" class="mini"></div></div>
+<div class="quiz">
+<div class="sectionTitle">Quick check</div>
+<button onclick="showAns(1)">Why can AD rise increase GDP but also inflation?</button>
+<button onclick="showAns(2)">Why is Singapore’s multiplier usually smaller?</button>
+<button onclick="showAns(3)">What is the difference between SRAS and LRAS?</button>
+<div id="ans" class="answer"></div>
+</div>
+</aside>
+</main>
+<script>
+const base={C:0,I:0,G:0,NX:0,cost:0,productivity:0,capacity:0,mpc:0.55,leakage:0.45};
+let s={...base},mode='ad';
+const controlsDef={
+ad:[['C','Consumption C','Credit, confidence, taxes, wealth, demographics, e-commerce'],['I','Investment I','Interest rates, expected demand, technology, corporate tax, grants'],['G','Government spending G','Fiscal policy: infrastructure, education, healthcare, public services'],['NX','Net exports X-M','Foreign income, exchange rate, relative prices, protectionism']],
+sras:[['cost','Cost of production','Wages, rent, energy, imported raw materials, GST/supply taxes'],['productivity','Productivity','Training, better technology, improved processes']],
+lras:[['capacity','Productive capacity','Quantity/quality of labour, capital, land, enterprise, technology']],
+mix:[['C','Consumption C','Households spend more or less'],['I','Investment I','Firms invest more or less'],['G','Government spending G','Government changes spending'],['NX','Net exports X-M','External demand/import spending changes'],['cost','Cost of production','Short-run supply shock'],['productivity','Productivity','Short-run efficiency change'],['capacity','Productive capacity','Long-run potential output change'],['mpc','MPC','Higher MPC = bigger multiplier'],['leakage','Leakages S+T+M','Higher leakages = smaller multiplier']]
+};
+function renderControls(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));const box=document.getElementById('controls');box.innerHTML='';controlsDef[mode].forEach(([key,label,hint])=>{let min=-50,max=50,step=1,val=s[key]; if(key==='mpc'){min=.1;max=.9;step=.05;val=s[key]} if(key==='leakage'){min=.1;max=.9;step=.05;val=s[key]} const div=document.createElement('div');div.className='control';div.innerHTML=`<div class=row><div><div class=label>${label}</div><div class=hint>${hint}</div></div><span class=value id=v-${key}>${fmt(key,val)}</span></div><input type=range min=${min} max=${max} step=${step} value=${val} oninput="s['${key}']=parseFloat(this.value);update()">`;box.appendChild(div);});}
+function fmt(k,v){return (k==='mpc'||k==='leakage')?v.toFixed(2):(v>0?'+':'')+v;}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;renderControls();update();});
+function calc(){let mpw=Math.max(.1,Math.min(.9,s.leakage));let k=1/mpw;let adShock=(s.C+s.I+s.G+s.NX)*(0.55+0.15*k);let srasShift=s.productivity*0.8-s.cost*0.75;let lrasShift=s.capacity*0.9+s.productivity*0.25;let demand=100+adShock;let supply=100+srasShift+lrasShift*0.55;let yRaw=(demand+supply)/2;let yf=110+lrasShift;let y=Math.max(55,Math.min(yf+5,yRaw));let pressure=(demand-supply)+(y-yf)*1.4;let p=100+pressure*.45+s.cost*.35-s.productivity*.15-lrasShift*.2;return{y,p,yf,adShock,srasShift,lrasShift,k};}
+function update(){Object.keys(s).forEach(k=>{let e=document.getElementById('v-'+k);if(e)e.textContent=fmt(k,s[k])});let r=calc();draw(r);let growth=r.y-100;document.getElementById('gdp').textContent=r.y.toFixed(1);document.getElementById('growth').textContent=(growth>=0?'+':'')+growth.toFixed(1)+'%';document.getElementById('unemp').textContent=r.y>105?'Falls':r.y<96?'Rises':'Normal';document.getElementById('infl').textContent=r.p>105?'Rises':r.p<96?'Falls':'Stable';let state=r.y<92?'Keynesian range: idle resources, high unemployment':r.y<108?'Intermediate range: output and GPL both change':'Classical range: near full employment, inflation pressure';let adDir=r.adShock>2?'AD shifts right':r.adShock<-2?'AD shifts left':'AD roughly unchanged';let asDir=(r.srasShift+r.lrasShift)>2?'AS shifts right':(r.srasShift+r.lrasShift)<-2?'AS shifts left':'AS roughly unchanged';document.getElementById('story').innerHTML=`<h3>${adDir}; ${asDir}</h3><p>${state}. New equilibrium is approximately <b>Y=${r.y.toFixed(1)}</b> and <b>GPL=${r.p.toFixed(1)}</b>.</p><p>${growth>0?'Actual growth occurs as real national output rises.':growth<0?'A fall in real output suggests negative growth or recessionary pressure.':'Output is largely unchanged.'} ${r.y>100?'Firms need more factors of production, so unemployment tends to fall.':r.y<100?'Firms need fewer factors of production, so unemployment tends to rise.':'Employment pressure is limited.'}</p>`;document.getElementById('chain').innerHTML=`Change in C/I/G/(X−M) → AD ${r.adShock>=0?'rises':'falls'} → multiplier effect (k≈${r.k.toFixed(2)}) → real NY/GDP ${growth>=0?'rises':'falls'} → unemployment ${r.y>=100?'falls/lowers':'rises'} → GPL ${r.p>=100?'rises if capacity constraints bind':'falls or remains subdued'}. SRAS/LRAS changes alter production costs or productive capacity.`;}
+function draw(r){const c=document.getElementById('chart'),ctx=c.getContext('2d'),dpr=window.devicePixelRatio||1;c.width=c.clientWidth*dpr;c.height=c.clientHeight*dpr;ctx.scale(dpr,dpr);let W=c.clientWidth,H=c.clientHeight,pad=50;ctx.clearRect(0,0,W,H);ctx.strokeStyle='#3b466e';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad,20);ctx.lineTo(pad,H-pad);ctx.lineTo(W-20,H-pad);ctx.stroke();ctx.fillStyle='#aab4d6';ctx.font='12px sans-serif';ctx.fillText('General Price Level',pad-35,16);ctx.fillText('Real GDP / National Output',W-175,H-18);function x(y){return pad+(y-55)/(65)*(W-pad-40)}function yy(p){return H-pad-(p-75)/(65)*(H-pad-35)}function ad(val,color,label){ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x(65+val*.12),yy(130));ctx.lineTo(x(125+val*.12),yy(80));ctx.stroke();ctx.fillStyle=color;ctx.fillText(label,x(121+val*.12),yy(83));}
+function as(shift,color,label){ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x(60+shift*.12),yy(92));ctx.bezierCurveTo(x(85+shift*.18),yy(92),x(98+shift*.22),yy(108),x(109+shift*.3),yy(124));ctx.lineTo(x(111+shift*.3),yy(136));ctx.stroke();ctx.fillStyle=color;ctx.fillText(label,x(112+shift*.3),yy(132));}
+ad(0,'#8ea1ff','AD₀');as(0,'#8ea1ff','AS₀');ad(r.adShock,'#2de0c2','AD₁');as(r.srasShift+r.lrasShift,'#ffce45','AS₁');ctx.fillStyle='#ff6b6b';ctx.beginPath();ctx.arc(x(r.y),yy(r.p),6,0,Math.PI*2);ctx.fill();ctx.setLineDash([4,4]);ctx.strokeStyle='#ff6b6b';ctx.beginPath();ctx.moveTo(x(r.y),yy(r.p));ctx.lineTo(x(r.y),H-pad);ctx.moveTo(x(r.y),yy(r.p));ctx.lineTo(pad,yy(r.p));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText('E₁',x(r.y)+8,yy(r.p)-8);ctx.fillText('YF',x(r.yf),H-pad+18);}
+function resetAll(){s={...base};renderControls();update();}
+function scenario(n){s={...base};if(n==='expansionary'){s.G=30;s.C=8}if(n==='oil'){s.cost=35;s.NX=-8}if(n==='exportboom'){s.NX=35;s.I=10}if(n==='productivity'){s.productivity=28;s.capacity=20;s.I=12}if(n==='confidence'){s.C=-30;s.I=-18}if(n==='singapore'){s.G=25;s.NX=15;s.leakage=.65;s.mpc=.35}renderControls();update();}
+function showAns(n){const a=document.getElementById('ans');a.style.display='block';a.innerHTML={1:'Because higher AD raises demand for output. If there are idle resources, firms can increase output with little price pressure. Near full employment, resources become scarce, costs rise and firms raise prices, so GPL increases.',2:'Singapore is very open. More extra income leaks out through savings, taxes and especially imports, so each round of induced consumption is smaller. Higher MPW means a smaller multiplier.',3:'SRAS changes when costs of production or short-run productivity changes, with productive capacity fixed. LRAS changes when the economy’s productive capacity changes, such as more capital, labour quality or technology.'}[n];}
+renderControls();update();addEventListener('resize',update);
+</script>
+</body>
+</html>
