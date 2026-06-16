@@ -3,81 +3,252 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AD-AS Macro Simulator</title>
+<title>AD-AS Shift Diagram</title>
 <style>
-:root{--bg:#0b1020;--card:#151b2f;--card2:#1d2540;--text:#f5f7ff;--muted:#aab4d6;--accent:#7c5cff;--good:#31d0aa;--warn:#ffce45;--bad:#ff6b6b;--line:#2c365c;}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at top left,#253061,#0b1020 44%);color:var(--text)}
-header{padding:18px 18px 8px;position:sticky;top:0;background:rgba(11,16,32,.92);backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid rgba(255,255,255,.08)}
-h1{font-size:22px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;line-height:1.35}.wrap{display:grid;grid-template-columns:330px 1fr 360px;gap:14px;padding:14px;max-width:1500px;margin:0 auto}.panel{background:rgba(21,27,47,.92);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
-.sectionTitle{font-weight:800;font-size:14px;margin:4px 0 10px;letter-spacing:.2px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}.tab{border:1px solid var(--line);background:#10172b;color:var(--text);border-radius:12px;padding:9px 6px;font-weight:750;font-size:12px;cursor:pointer}.tab.active{background:linear-gradient(135deg,var(--accent),#2de0c2);color:#fff;border:0}.control{padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:#10172b;margin-bottom:9px}.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.label{font-weight:750;font-size:13px}.hint{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.25}.value{font-variant-numeric:tabular-nums;color:#fff;background:#243052;padding:2px 8px;border-radius:999px;font-size:12px}input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px}.chartBox{height:520px;background:linear-gradient(180deg,#11192f,#0e1428);border-radius:18px;border:1px solid rgba(255,255,255,.08);padding:10px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.metric{background:#10172b;border:1px solid rgba(255,255,255,.08);border-radius:15px;padding:11px}.metric b{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.metric span{font-size:20px;font-weight:900}.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 8px;font-size:12px;font-weight:800}.good{background:rgba(49,208,170,.15);color:var(--good)}.warn{background:rgba(255,206,69,.15);color:var(--warn)}.bad{background:rgba(255,107,107,.15);color:var(--bad)}.story{line-height:1.45;color:#d9def5;font-size:13px}.story h3{font-size:16px;margin:0 0 8px}.mini{font-size:12px;color:var(--muted);line-height:1.35}.btn{width:100%;border:0;border-radius:13px;padding:10px;background:#26345e;color:white;font-weight:800;cursor:pointer;margin-top:8px}.btn:hover{filter:brightness(1.15)}.scenario{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scenario button{border:1px solid var(--line);background:#10172b;color:#fff;border-radius:12px;padding:9px;font-size:12px;font-weight:800;cursor:pointer}.scenario button:hover{background:#1d284b}.flash{border-left:4px solid var(--accent);padding:10px;background:#10172b;border-radius:12px;margin-top:10px}.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}.quiz{margin-top:10px}.quiz button{text-align:left;width:100%;margin:5px 0;border:1px solid var(--line);border-radius:12px;background:#10172b;color:#fff;padding:9px;cursor:pointer}.answer{display:none;margin-top:8px;padding:10px;border-radius:12px;background:#0e1428;color:#d9def5;font-size:12.5px;line-height:1.4}@media(max-width:1050px){.wrap{grid-template-columns:1fr}.chartBox{height:420px}.cards{grid-template-columns:repeat(2,1fr)}header{position:relative}}
+  :root{
+    --ink:#111827;
+    --muted:#6b7280;
+    --bg:#eef2f7;
+    --card:#ffffff;
+    --line:#111827;
+    --guide:#9ca3af;
+    --ad1:#1d4ed8;
+    --ad2:#60a5fa;
+    --as1:#111827;
+    --as2:#dc2626;
+    --green:#059669;
+    --panel:#f8fafc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#e8eef8 0%,#f6f7fb 45%,#eef2f7 100%);font-family:Inter,Arial,Helvetica,sans-serif;color:var(--ink)}
+  .app{max-width:1180px;margin:0 auto;padding:16px}
+  header{background:linear-gradient(135deg,#0b1f4d,#173b83);color:white;border-radius:20px;padding:16px 20px;text-align:center;margin-bottom:14px;box-shadow:0 14px 28px rgba(15,23,42,.16)}
+  header h1{margin:0;font-size:25px;letter-spacing:.2px}
+  header p{margin:6px 0 0;font-size:13px;opacity:.86}
+  .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+  .control{background:rgba(255,255,255,.92);border:1px solid rgba(148,163,184,.45);border-radius:18px;padding:13px 15px;box-shadow:0 8px 20px rgba(15,23,42,.08)}
+  .control h3{margin:0 0 9px;font-size:15px;text-align:center}
+  .row{display:grid;grid-template-columns:70px 1fr 70px;gap:8px;align-items:center;font-weight:800;font-size:12px;color:#374151}
+  .row span:first-child{text-align:right}.row span:last-child{text-align:left}
+  input[type=range]{width:100%;accent-color:#2563eb;cursor:pointer}
+  .value{text-align:center;font-size:12px;color:var(--muted);margin-top:5px;min-height:18px;font-weight:700}
+  .canvasWrap{background:var(--card);border:1px solid rgba(148,163,184,.45);border-radius:22px;box-shadow:0 18px 36px rgba(15,23,42,.12);padding:14px;overflow:auto}
+  svg{display:block;width:100%;height:auto;min-width:820px;background:#fff;border-radius:16px}
+  .grid{stroke:#e5e7eb;stroke-width:1;fill:none}
+  .axis{stroke:var(--line);stroke-width:2.8;fill:none;stroke-linecap:round}
+  .axisLabel{font-family:Georgia,'Times New Roman',serif;font-size:25px;fill:#111827;font-weight:600}
+  .curveBase{stroke:var(--as1);stroke-width:4.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .curveShift{stroke:var(--as2);stroke-width:4.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .adBase{stroke:var(--ad1);stroke-width:4.2;stroke-linecap:round}
+  .adShift{stroke:var(--ad2);stroke-width:4.2;stroke-linecap:round}
+  .dash{stroke:var(--guide);stroke-width:1.6;stroke-dasharray:7 7;fill:none}
+  .label{font-family:Georgia,'Times New Roman',serif;font-size:25px;fill:#111827;font-weight:700}
+  .tiny{font-size:16px}
+  .hint{font-family:Inter,Arial,Helvetica,sans-serif;font-size:13px;fill:#4b5563;font-weight:700}
+  .tag{font-family:Inter,Arial,Helvetica,sans-serif;font-size:12px;fill:#111827;font-weight:800}
+  .arrowAD{stroke:var(--ad1);stroke-width:2.8;marker-end:url(#arrowAD);stroke-linecap:round}
+  .arrowAS{stroke:var(--as2);stroke-width:2.8;marker-end:url(#arrowAS);stroke-linecap:round}
+  .eqRing1{stroke:#111827;stroke-width:2.2;fill:white}
+  .eqRing2{stroke:#dc2626;stroke-width:2.2;fill:white}
+  .legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}.pill{background:#fff;border:1px solid #d1d5db;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;color:#374151}.swatch{display:inline-block;width:10px;height:10px;border-radius:999px;margin-right:6px;vertical-align:-1px}.s1{background:var(--ad1)}.s2{background:var(--as2)}.s3{background:var(--guide)}
+  @media (max-width:800px){.controls{grid-template-columns:1fr}.app{padding:8px}header h1{font-size:20px}.canvasWrap{padding:6px}svg{min-width:760px}.row{grid-template-columns:60px 1fr 60px}}
 </style>
 </head>
 <body>
-<header>
-<h1>AD-AS Macro Simulator 🇸🇬</h1>
-<div class="sub">Change C, I, G, X-M and AS factors. Watch GDP, growth, unemployment and inflation/GPL respond like an A-Level Economics answer.</div>
-</header>
-<main class="wrap">
-<section class="panel">
-<div class="sectionTitle">1. Choose the shock type</div>
-<div class="tabs">
-<button class="tab active" data-mode="ad">AD</button><button class="tab" data-mode="sras">SRAS</button><button class="tab" data-mode="lras">LRAS</button><button class="tab" data-mode="mix">Mix</button>
+<div class="app">
+  <header>
+    <h1>AD-AS Shift Diagram</h1>
+    <p>Clean 9570-style AS curve with clear equilibrium guides and no messy overlap.</p>
+  </header>
+
+  <section class="controls">
+    <div class="control"><h3>AD Shift</h3><div class="row"><span>Left</span><input id="ad" type="range" min="-100" max="100" value="0"><span>Right</span></div><div id="adText" class="value">No change</div></div>
+    <div class="control"><h3>SRAS Shift</h3><div class="row"><span>Down</span><input id="sras" type="range" min="-100" max="100" value="0"><span>Up</span></div><div id="srasText" class="value">No change</div></div>
+    <div class="control"><h3>LRAS Shift</h3><div class="row"><span>Left</span><input id="lras" type="range" min="-100" max="100" value="0"><span>Right</span></div><div id="lrasText" class="value">No change</div></div>
+  </section>
+
+  <div class="canvasWrap">
+    <svg id="svg" viewBox="0 0 1100 700" aria-label="AD-AS diagram"></svg>
+  </div>
+
+  <div class="legend">
+    <div class="pill"><span class="swatch s1"></span>AD curve</div>
+    <div class="pill"><span class="swatch s2"></span>Shifted curve</div>
+    <div class="pill"><span class="swatch s3"></span>Price/output guide lines</div>
+    <div class="pill">SRAS shifts vertically · LRAS shifts horizontally</div>
+  </div>
 </div>
-<div id="controls"></div>
-<button class="btn" onclick="resetAll()">Reset economy</button>
-<div class="sectionTitle" style="margin-top:14px">Fast scenarios</div>
-<div class="scenario">
-<button onclick="scenario('expansionary')">Expansionary fiscal policy</button>
-<button onclick="scenario('oil')">Imported cost shock</button>
-<button onclick="scenario('exportboom')">Export boom</button>
-<button onclick="scenario('productivity')">Productivity upgrade</button>
-<button onclick="scenario('confidence')">Consumer confidence falls</button>
-<button onclick="scenario('singapore')">Small open economy leakages</button>
-</div>
-</section>
-<section class="panel">
-<div class="chartBox"><canvas id="chart"></canvas></div>
-<div class="legend mini"><span><i class="dot" style="background:#8ea1ff"></i> Original AD/AS</span><span><i class="dot" style="background:#2de0c2"></i> New AD</span><span><i class="dot" style="background:#ffce45"></i> New AS</span><span><i class="dot" style="background:#ff6b6b"></i> New equilibrium</span></div>
-<div class="cards">
-<div class="metric"><b>Real GDP / National Output</b><span id="gdp">100</span></div>
-<div class="metric"><b>Growth</b><span id="growth">0%</span></div>
-<div class="metric"><b>Unemployment</b><span id="unemp">Normal</span></div>
-<div class="metric"><b>Inflation / GPL</b><span id="infl">Stable</span></div>
-</div>
-</section>
-<aside class="panel">
-<div class="story" id="story"></div>
-<div class="flash"><b>A-Level chain:</b><div id="chain" class="mini"></div></div>
-<div class="quiz">
-<div class="sectionTitle">Quick check</div>
-<button onclick="showAns(1)">Why can AD rise increase GDP but also inflation?</button>
-<button onclick="showAns(2)">Why is Singapore’s multiplier usually smaller?</button>
-<button onclick="showAns(3)">What is the difference between SRAS and LRAS?</button>
-<div id="ans" class="answer"></div>
-</div>
-</aside>
-</main>
+
 <script>
-const base={C:0,I:0,G:0,NX:0,cost:0,productivity:0,capacity:0,mpc:0.55,leakage:0.45};
-let s={...base},mode='ad';
-const controlsDef={
-ad:[['C','Consumption C','Credit, confidence, taxes, wealth, demographics, e-commerce'],['I','Investment I','Interest rates, expected demand, technology, corporate tax, grants'],['G','Government spending G','Fiscal policy: infrastructure, education, healthcare, public services'],['NX','Net exports X-M','Foreign income, exchange rate, relative prices, protectionism']],
-sras:[['cost','Cost of production','Wages, rent, energy, imported raw materials, GST/supply taxes'],['productivity','Productivity','Training, better technology, improved processes']],
-lras:[['capacity','Productive capacity','Quantity/quality of labour, capital, land, enterprise, technology']],
-mix:[['C','Consumption C','Households spend more or less'],['I','Investment I','Firms invest more or less'],['G','Government spending G','Government changes spending'],['NX','Net exports X-M','External demand/import spending changes'],['cost','Cost of production','Short-run supply shock'],['productivity','Productivity','Short-run efficiency change'],['capacity','Productive capacity','Long-run potential output change'],['mpc','MPC','Higher MPC = bigger multiplier'],['leakage','Leakages S+T+M','Higher leakages = smaller multiplier']]
-};
-function renderControls(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));const box=document.getElementById('controls');box.innerHTML='';controlsDef[mode].forEach(([key,label,hint])=>{let min=-50,max=50,step=1,val=s[key]; if(key==='mpc'){min=.1;max=.9;step=.05;val=s[key]} if(key==='leakage'){min=.1;max=.9;step=.05;val=s[key]} const div=document.createElement('div');div.className='control';div.innerHTML=`<div class=row><div><div class=label>${label}</div><div class=hint>${hint}</div></div><span class=value id=v-${key}>${fmt(key,val)}</span></div><input type=range min=${min} max=${max} step=${step} value=${val} oninput="s['${key}']=parseFloat(this.value);update()">`;box.appendChild(div);});}
-function fmt(k,v){return (k==='mpc'||k==='leakage')?v.toFixed(2):(v>0?'+':'')+v;}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;renderControls();update();});
-function calc(){let mpw=Math.max(.1,Math.min(.9,s.leakage));let k=1/mpw;let adShock=(s.C+s.I+s.G+s.NX)*(0.55+0.15*k);let srasShift=s.productivity*0.8-s.cost*0.75;let lrasShift=s.capacity*0.9+s.productivity*0.25;let demand=100+adShock;let supply=100+srasShift+lrasShift*0.55;let yRaw=(demand+supply)/2;let yf=110+lrasShift;let y=Math.max(55,Math.min(yf+5,yRaw));let pressure=(demand-supply)+(y-yf)*1.4;let p=100+pressure*.45+s.cost*.35-s.productivity*.15-lrasShift*.2;return{y,p,yf,adShock,srasShift,lrasShift,k};}
-function update(){Object.keys(s).forEach(k=>{let e=document.getElementById('v-'+k);if(e)e.textContent=fmt(k,s[k])});let r=calc();draw(r);let growth=r.y-100;document.getElementById('gdp').textContent=r.y.toFixed(1);document.getElementById('growth').textContent=(growth>=0?'+':'')+growth.toFixed(1)+'%';document.getElementById('unemp').textContent=r.y>105?'Falls':r.y<96?'Rises':'Normal';document.getElementById('infl').textContent=r.p>105?'Rises':r.p<96?'Falls':'Stable';let state=r.y<92?'Keynesian range: idle resources, high unemployment':r.y<108?'Intermediate range: output and GPL both change':'Classical range: near full employment, inflation pressure';let adDir=r.adShock>2?'AD shifts right':r.adShock<-2?'AD shifts left':'AD roughly unchanged';let asDir=(r.srasShift+r.lrasShift)>2?'AS shifts right':(r.srasShift+r.lrasShift)<-2?'AS shifts left':'AS roughly unchanged';document.getElementById('story').innerHTML=`<h3>${adDir}; ${asDir}</h3><p>${state}. New equilibrium is approximately <b>Y=${r.y.toFixed(1)}</b> and <b>GPL=${r.p.toFixed(1)}</b>.</p><p>${growth>0?'Actual growth occurs as real national output rises.':growth<0?'A fall in real output suggests negative growth or recessionary pressure.':'Output is largely unchanged.'} ${r.y>100?'Firms need more factors of production, so unemployment tends to fall.':r.y<100?'Firms need fewer factors of production, so unemployment tends to rise.':'Employment pressure is limited.'}</p>`;document.getElementById('chain').innerHTML=`Change in C/I/G/(X−M) → AD ${r.adShock>=0?'rises':'falls'} → multiplier effect (k≈${r.k.toFixed(2)}) → real NY/GDP ${growth>=0?'rises':'falls'} → unemployment ${r.y>=100?'falls/lowers':'rises'} → GPL ${r.p>=100?'rises if capacity constraints bind':'falls or remains subdued'}. SRAS/LRAS changes alter production costs or productive capacity.`;}
-function draw(r){const c=document.getElementById('chart'),ctx=c.getContext('2d'),dpr=window.devicePixelRatio||1;c.width=c.clientWidth*dpr;c.height=c.clientHeight*dpr;ctx.scale(dpr,dpr);let W=c.clientWidth,H=c.clientHeight,pad=50;ctx.clearRect(0,0,W,H);ctx.strokeStyle='#3b466e';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad,20);ctx.lineTo(pad,H-pad);ctx.lineTo(W-20,H-pad);ctx.stroke();ctx.fillStyle='#aab4d6';ctx.font='12px sans-serif';ctx.fillText('General Price Level',pad-35,16);ctx.fillText('Real GDP / National Output',W-175,H-18);function x(y){return pad+(y-55)/(65)*(W-pad-40)}function yy(p){return H-pad-(p-75)/(65)*(H-pad-35)}function ad(val,color,label){ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x(65+val*.12),yy(130));ctx.lineTo(x(125+val*.12),yy(80));ctx.stroke();ctx.fillStyle=color;ctx.fillText(label,x(121+val*.12),yy(83));}
-function as(shift,color,label){ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x(60+shift*.12),yy(92));ctx.bezierCurveTo(x(85+shift*.18),yy(92),x(98+shift*.22),yy(108),x(109+shift*.3),yy(124));ctx.lineTo(x(111+shift*.3),yy(136));ctx.stroke();ctx.fillStyle=color;ctx.fillText(label,x(112+shift*.3),yy(132));}
-ad(0,'#8ea1ff','AD₀');as(0,'#8ea1ff','AS₀');ad(r.adShock,'#2de0c2','AD₁');as(r.srasShift+r.lrasShift,'#ffce45','AS₁');ctx.fillStyle='#ff6b6b';ctx.beginPath();ctx.arc(x(r.y),yy(r.p),6,0,Math.PI*2);ctx.fill();ctx.setLineDash([4,4]);ctx.strokeStyle='#ff6b6b';ctx.beginPath();ctx.moveTo(x(r.y),yy(r.p));ctx.lineTo(x(r.y),H-pad);ctx.moveTo(x(r.y),yy(r.p));ctx.lineTo(pad,yy(r.p));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText('E₁',x(r.y)+8,yy(r.p)-8);ctx.fillText('YF',x(r.yf),H-pad+18);}
-function resetAll(){s={...base};renderControls();update();}
-function scenario(n){s={...base};if(n==='expansionary'){s.G=30;s.C=8}if(n==='oil'){s.cost=35;s.NX=-8}if(n==='exportboom'){s.NX=35;s.I=10}if(n==='productivity'){s.productivity=28;s.capacity=20;s.I=12}if(n==='confidence'){s.C=-30;s.I=-18}if(n==='singapore'){s.G=25;s.NX=15;s.leakage=.65;s.mpc=.35}renderControls();update();}
-function showAns(n){const a=document.getElementById('ans');a.style.display='block';a.innerHTML={1:'Because higher AD raises demand for output. If there are idle resources, firms can increase output with little price pressure. Near full employment, resources become scarce, costs rise and firms raise prices, so GPL increases.',2:'Singapore is very open. More extra income leaks out through savings, taxes and especially imports, so each round of induced consumption is smaller. Higher MPW means a smaller multiplier.',3:'SRAS changes when costs of production or short-run productivity changes, with productive capacity fixed. LRAS changes when the economy’s productive capacity changes, such as more capital, labour quality or technology.'}[n];}
-renderControls();update();addEventListener('resize',update);
+const svg = document.getElementById('svg');
+const adSlider = document.getElementById('ad'), srasSlider = document.getElementById('sras'), lrasSlider = document.getElementById('lras');
+const adText = document.getElementById('adText'), srasText = document.getElementById('srasText'), lrasText = document.getElementById('lrasText');
+const NS='http://www.w3.org/2000/svg';
+
+function el(name, attrs={}, parent=svg){
+  const e=document.createElementNS(NS,name);
+  for(const [k,v] of Object.entries(attrs)) e.setAttribute(k,v);
+  parent.appendChild(e);
+  return e;
+}
+function text(x,y,t,cls='label',anchor='middle'){
+  const e=el('text',{x,y,class:cls,'text-anchor':anchor});
+  e.textContent=t;
+  return e;
+}
+function subText(x,y,main,sub,cls='label',anchor='middle'){
+  const e=el('text',{x,y,class:cls,'text-anchor':anchor});
+  const a=el('tspan',{},e); a.textContent=main;
+  const b=el('tspan',{baselineShift:'sub',class:'tiny'},e); b.textContent=sub;
+  return e;
+}
+
+function asPoint(t,xShift=0,yShift=0){
+  // Smooth A-Level style AS: flat at low output, then bends upward, then vertical at Yf.
+  if(t < 0.34){
+    const u=t/0.34;
+    return {x:250 + (510-250)*u + xShift, y:455 + yShift};
+  }
+  if(t < 0.88){
+    const u=(t-0.34)/0.54;
+    const p0=[510,455], p1=[605,455], p2=[708,365], p3=[735,260];
+    const x=(1-u)**3*p0[0]+3*(1-u)**2*u*p1[0]+3*(1-u)*u*u*p2[0]+u**3*p3[0];
+    const y=(1-u)**3*p0[1]+3*(1-u)**2*u*p1[1]+3*(1-u)*u*u*p2[1]+u**3*p3[1];
+    return {x:x+xShift, y:y+yShift};
+  }
+  const u=(t-0.88)/0.12;
+  return {x:735+xShift, y:260 - 130*u + yShift};
+}
+function curvePath(xShift=0,yShift=0){
+  const p=[];
+  for(let i=0;i<=120;i++){ const pt=asPoint(i/120,xShift,yShift); p.push(`${i?'L':'M'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`); }
+  return p.join(' ');
+}
+function adLine(xShift=0){ return {x1:415+xShift,y1:130,x2:695+xShift,y2:535}; }
+function lineYAtX(L,x){ const m=(L.y2-L.y1)/(L.x2-L.x1); return L.y1 + m*(x-L.x1); }
+function lineXAtY(L,y){ const m=(L.y2-L.y1)/(L.x2-L.x1); return L.x1 + (y-L.y1)/m; }
+function asYAtX(x,xShift=0,yShift=0){
+  let best={y:0,d:Infinity};
+  // Avoid the vertical LRAS section so the arrow sits beside the curved AS segment.
+  for(let i=0;i<=792;i++){
+    const pt=asPoint(i/900,xShift,yShift);
+    const d=Math.abs(pt.x-x);
+    if(d<best.d) best={y:pt.y,d};
+  }
+  return best.y;
+}
+function distToLine(L,x,y){ return Math.abs((L.y2-L.y1)*x-(L.x2-L.x1)*y+L.x2*L.y1-L.y2*L.x1)/Math.hypot(L.y2-L.y1,L.x2-L.x1); }
+function intersectionApprox(adShift, asX, asY){
+  const L=adLine(adShift); let best={x:0,y:0,d:Infinity};
+  for(let i=0;i<=900;i++){
+    const pt=asPoint(i/900,asX,asY);
+    const d=distToLine(L,pt.x,pt.y);
+    if(d<best.d) best={...pt,d};
+  }
+  return best;
+}
+function roundedLabel(x,y,label,strokeClass){
+  el('circle',{cx:x,cy:y,r:8,class:strokeClass});
+}
+function drawGuides(pt,pLabel,yLabel,ringClass){
+  el('line',{x1:185,y1:pt.y,x2:pt.x,y2:pt.y,class:'dash'});
+  el('line',{x1:pt.x,y1:pt.y,x2:pt.x,y2:555,class:'dash'});
+  text(158,pt.y+8,pLabel,'label','end');
+  text(pt.x,590,yLabel,'label');
+  roundedLabel(pt.x,pt.y,`${pLabel}, ${yLabel}`,ringClass);
+}
+function drawGrid(){
+  for(let x=285;x<=885;x+=100) el('line',{x1:x,y1:110,x2:x,y2:555,class:'grid'});
+  for(let y=155;y<=505;y+=70) el('line',{x1:185,y1:y,x2:930,y2:y,class:'grid'});
+}
+
+function draw(){
+  svg.innerHTML='';
+  const defs=el('defs');
+  const markerAD=el('marker',{id:'arrowAD',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);
+  el('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:'#1d4ed8'},markerAD);
+  const markerAS=el('marker',{id:'arrowAS',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);
+  el('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:'#dc2626'},markerAS);
+  const markerAxis=el('marker',{id:'arrowAxis',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);
+  el('path',{d:'M 0 0 L 10 5 L 0 10 z',fill:'#111827'},markerAxis);
+
+  const adVal=+adSlider.value, srVal=+srasSlider.value, lrVal=+lrasSlider.value;
+  const adX = adVal*1.15;
+  const srasY = -srVal*1.05;
+  const lrasX = lrVal*1.15;
+
+  drawGrid();
+
+  // axes
+  el('line',{x1:185,y1:555,x2:930,y2:555,class:'axis','marker-end':'url(#arrowAxis)'});
+  el('line',{x1:185,y1:555,x2:185,y2:85,class:'axis','marker-end':'url(#arrowAxis)'});
+  text(173,580,'0','axisLabel','end');
+  text(98,124,'General','axisLabel'); text(98,164,'Price','axisLabel'); text(98,204,'Level','axisLabel');
+  text(855,650,'Real National Output','axisLabel');
+
+  // AS curves behind AD for clean intersections
+  el('path',{d:curvePath(0,0),class:'curveBase'}); subText(745,124,'AS','1','label');
+  let shiftedAS=false;
+  if(Math.abs(srasY)>3){
+    shiftedAS=true;
+    el('path',{d:curvePath(0,srasY),class:'curveShift'});
+    subText(694,154+srasY,'AS','2','label');
+  }
+  if(Math.abs(lrasX)>3){
+    shiftedAS=true;
+    el('path',{d:curvePath(lrasX,0),class:'curveShift'});
+    subText(745+lrasX,124,'AS','2','label');
+  }
+
+  // AD curves
+  const L1=adLine(0); el('line',{...L1,class:'adBase'}); subText(402,120,'AD','1','label','end');
+  if(Math.abs(adX)>3){ const L2=adLine(adX); el('line',{...L2,class:'adShift'}); subText(402+adX,120,'AD','2','label','end'); }
+
+  // Equilibrium guide lines
+  const base=intersectionApprox(0,0,0);
+  let second=null;
+  if(Math.abs(adX)>3) second=intersectionApprox(adX,0,0);
+  else if(Math.abs(srasY)>3) second=intersectionApprox(0,0,srasY);
+  else if(Math.abs(lrasX)>3) second=intersectionApprox(0,lrasX,0);
+
+  drawGuides(base,'P₁','Y₁','eqRing1');
+  if(second) drawGuides(second,'P₂','Y₂','eqRing2');
+
+  // Yf guide on top so it is obvious
+  el('line',{x1:735,y1:130,x2:735,y2:555,class:'dash'}); text(735,590,'Yf₁','label');
+  if(Math.abs(lrasX)>3){ el('line',{x1:735+lrasX,y1:130,x2:735+lrasX,y2:555,class:'dash'}); text(735+lrasX,590,'Yf₂','label'); }
+
+  // Shift arrows float between the initial and final curves. They start from the old curve's side
+  // and end before the new curve, so the arrowheads do not touch either curve.
+  const gap = 18;
+  if(Math.abs(adX)>36){
+    const y=248;
+    const xOld=lineXAtY(adLine(0),y);
+    const xNew=lineXAtY(adLine(adX),y);
+    const dir=Math.sign(xNew-xOld);
+    el('line',{x1:xOld+dir*gap,y1:y,x2:xNew-dir*gap,y2:y,class:'arrowAD'});
+  }
+  if(Math.abs(srasY)>36){
+    const x=655;
+    const yOld=asYAtX(x,0,0);
+    const yNew=asYAtX(x,0,srasY);
+    const dir=Math.sign(yNew-yOld);
+    el('line',{x1:x,y1:yOld+dir*gap,x2:x,y2:yNew-dir*gap,class:'arrowAS'});
+  }
+  if(Math.abs(lrasX)>36){
+    const y=210;
+    const xOld=735;
+    const xNew=735+lrasX;
+    const dir=Math.sign(xNew-xOld);
+    el('line',{x1:xOld+dir*gap,y1:y,x2:xNew-dir*gap,y2:y,class:'arrowAS'});
+  }
+
+  adText.textContent = adVal< -8 ? 'AD decreases: AD₂ is left of AD₁' : adVal>8 ? 'AD increases: AD₂ is right of AD₁' : 'No change';
+  srasText.textContent = srVal< -8 ? 'SRAS increases: AS₂ shifts down' : srVal>8 ? 'SRAS decreases: AS₂ shifts up' : 'No change';
+  lrasText.textContent = lrVal< -8 ? 'LRAS decreases: Yf shifts left' : lrVal>8 ? 'LRAS increases: Yf shifts right' : 'No change';
+}
+[adSlider,srasSlider,lrasSlider].forEach(s=>s.addEventListener('input',draw));
+draw();
 </script>
 </body>
 </html>
